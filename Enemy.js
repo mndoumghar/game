@@ -1,33 +1,36 @@
 export default class Enemy {
-  constructor(x, y, imageNumber) {
+  constructor(container, x, y, width=40, height=32, src="images/enemy.png") {
+    this.container = container;
     this.x = x;
     this.y = y;
-    this.width = 44;
-    this.height = 32;
+    this.width = width;
+    this.height = height;
+    this.alive = true;
 
-    this.image = new Image();
-    this.image.src = `images/enemy${imageNumber}.png`;
+    this.el = document.createElement('img');
+    this.el.src = src;
+    this.el.style.position = "absolute";
+    this.el.style.width = this.width + "px";
+    this.el.style.height = this.height + "px";
+    this.el.style.left = this.x + "px";
+    this.el.style.top = this.y + "px";
+    this.el.style.pointerEvents = "none";
+    this.container.appendChild(this.el);
   }
 
-  draw(ctx) {
-    ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+  update(dx, dy) {
+    this.x += dx;
+    this.y += dy;
+    this.el.style.left = Math.round(this.x) + "px";
+    this.el.style.top = Math.round(this.y) + "px";
   }
 
-  move(xVelocity, yVelocity) {
-    this.x += xVelocity;
-    this.y += yVelocity;
+  shoot() {
+    // Call bullet controller to create bullet DOM element
   }
 
-  collideWith(sprite) {
-    if (
-      this.x + this.width > sprite.x &&
-      this.x < sprite.x + sprite.width &&
-      this.y + this.height > sprite.y &&
-      this.y < sprite.y + sprite.height
-    ) {
-      return true;
-    } else {
-      return false;
-    }
+  destroy() {
+    this.el.remove();
+    this.alive = false;
   }
 }

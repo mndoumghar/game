@@ -1,31 +1,33 @@
 export default class Bullet {
-  constructor(canvas, x, y, velocity, bulletColor) {
-    this.canvas = canvas;
+  constructor(container, x, y, speed = -5, color = "red") {
+    this.container = container;
     this.x = x;
     this.y = y;
-    this.velocity = velocity;
-    this.bulletColor = bulletColor;
+    this.width = 4;
+    this.height = 12;
+    this.speed = speed;
 
-    this.width = 5;
-    this.height = 20;
+    this.el = document.createElement('div');
+    this.el.style.position = "absolute";
+    this.el.style.width = this.width + "px";
+    this.el.style.height = this.height + "px";
+    this.el.style.left = this.x + "px";
+    this.el.style.top = this.y + "px";
+    this.el.style.background = color;
+    this.el.style.pointerEvents = "none";
+    this.container.appendChild(this.el);
   }
 
-  draw(ctx) {
-    this.y -= this.velocity;
-    ctx.fillStyle = this.bulletColor;
-    ctx.fillRect(this.x, this.y, this.width, this.height);
+  update() {
+    this.y += this.speed;
+    this.el.style.top = Math.round(this.y) + "px";
   }
 
-  collideWith(sprite) {
-    if (
-      this.x + this.width > sprite.x &&
-      this.x < sprite.x + sprite.width &&
-      this.y + this.height > sprite.y &&
-      this.y < sprite.y + sprite.height
-    ) {
-      return true;
-    } else {
-      return false;
-    }
+  outOfBounds() {
+    return this.y < -50 || this.y > 700;
+  }
+
+  destroy() {
+    this.el.remove();
   }
 }

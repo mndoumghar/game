@@ -33,7 +33,17 @@
   </head>
   <body>
     <h1>Space Invaders</h1>
-    <canvas id="game"></canvas>
+
+    <!-- BEFORE: <canvas id="game"></canvas> -->
+<!-- AFTER: -->
+<div id="game" style="
+  width:600px;
+  height:600px;
+  position:relative;
+  background: url('images/space.png') center/cover no-repeat;
+  overflow:hidden;
+"></div>
+
     <script type="module" src="index.js"></script>
   </body>
 </html>

@@ -1,74 +1,55 @@
 export default class Player {
   rightPressed = false;
   leftPressed = false;
-  shootPressed = false;
 
-  constructor(canvas, velocity, bulletController) {
-    this.canvas = canvas;
+  constructor(container, velocity) {
+    this.container = container;
     this.velocity = velocity;
-    this.bulletController = bulletController;
 
-    this.x = this.canvas.width / 2;
-    this.y = this.canvas.height - 75;
+    // logical size/position (same as before)
     this.width = 50;
     this.height = 48;
-    this.image = new Image();
-    this.image.src = "images/player.png";
+    this.x = (600 / 2) - (this.width/2); // if you used container width 600
+    this.y = 600 - 100;
 
-    document.addEventListener("keydown", this.keydown);
-    document.addEventListener("keyup", this.keyup);
+    // create DOM element
+    this.el = document.createElement('img');
+    this.el.src = "images/player.png";
+    this.el.style.position = "absolute";
+    this.el.style.width = this.width + "px";
+    this.el.style.height = this.height + "px";
+    this.el.style.left = this.x + "px";
+    this.el.style.top = this.y + "px";
+    this.el.style.userSelect = "none";
+    this.el.style.pointerEvents = "none"; // so it doesn't block input
+    this.container.appendChild(this.el);
+
+    // keyboard handlers (same idea as before)
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowRight") this.rightPressed = true;
+      if (e.code === "ArrowLeft") this.leftPressed = true;
+    });
+    document.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowRight") this.rightPressed = false;
+      if (e.code === "ArrowLeft") this.leftPressed = false;
+    });
   }
 
-  draw(ctx) {
-    if (this.shootPressed) {
-      this.bulletController.shoot(this.x + this.width / 2, this.y, 4, 10);
-    }
-    this.move();
-    this.collideWithWalls();
-    ctx.drawImage(this.image, this.x, this.y, this.width, this.height);
+  update() {
+    if(this.rightPressed) this.x += this.velocity;
+    if(this.leftPressed) this.x -= this.velocity;
+
+    // clamp
+    this.x = Math.max(0, Math.min(600 - this.width, this.x));
+
+    // reflect to DOM
+    this.el.style.left = Math.round(this.x) + "px";
+    // if you want smooth transforms: use transform
+    // this.el.style.transform = `translate(${Math.round(this.x)}px, ${this.y}px)`;
   }
 
-  collideWithWalls() {
-    //left
-    if (this.x < 0) {
-      this.x = 0;
-    }
-
-    //right
-    if (this.x > this.canvas.width - this.width) {
-      this.x = this.canvas.width - this.width;
-    }
+  // when destroyed:
+  destroy() {
+    this.el.remove();
   }
-
-  move() {
-    if (this.rightPressed) {
-      this.x += this.velocity;
-    } else if (this.leftPressed) {
-      this.x += -this.velocity;
-    }
-  }
-
-  keydown = (event) => {
-    if (event.code == "ArrowRight") {
-      this.rightPressed = true;
-    }
-    if (event.code == "ArrowLeft") {
-      this.leftPressed = true;
-    }
-    if (event.code == "Space") {
-      this.shootPressed = true;
-    }
-  };
-
-  keyup = (event) => {
-    if (event.code == "ArrowRight") {
-      this.rightPressed = false;
-    }
-    if (event.code == "ArrowLeft") {
-      this.leftPressed = false;
-    }
-    if (event.code == "Space") {
-      this.shootPressed = false;
-    }
-  };
 }
